@@ -15,7 +15,6 @@
       background: #000;
     }
 
-    /* ========== 壁纸 ========== */
     #wallpaper {
       position: fixed;
       inset: 0;
@@ -23,7 +22,6 @@
       z-index: 0;
     }
 
-    /* ========== 页面滑动容器 ========== */
     #pages-wrapper {
       display: flex;
       width: 100%;
@@ -33,7 +31,6 @@
       z-index: 1;
     }
 
-    /* ========== 单页 ========== */
     .page {
       flex-shrink: 0;
       width: 100vw;
@@ -42,18 +39,29 @@
       overflow: hidden;
     }
 
-    /* ========== 5×6 网格 ========== */
+    /* 5×6 隐形网格 */
     .grid-container {
       position: absolute;
       inset: 0;
-      padding: 10px 8px 16px;
+      padding: 10px 8px 24px;
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       grid-template-rows: repeat(6, 1fr);
       gap: 7px;
     }
 
-    /* ========== 通用组件样式 ========== */
+    /* 网格单元格占位（隐形） */
+    .grid-cell {
+      border-radius: 18px;
+      position: relative;
+      /* 拖拽悬停高亮 */
+      transition: background 0.2s;
+    }
+    .grid-cell.drag-over {
+      background: rgba(255,255,255,0.08);
+      outline: 2px dashed rgba(255,255,255,0.3);
+    }
+
     .widget {
       border-radius: 18px;
       position: relative;
@@ -61,14 +69,8 @@
       user-select: none;
       -webkit-user-select: none;
       touch-action: none;
-      transition: transform 0.15s, box-shadow 0.15s;
-    }
-
-    .widget.dragging {
-      transform: scale(1.06);
-      box-shadow: 0 12px 40px rgba(0,0,0,0.55);
-      z-index: 999;
-      opacity: 0.92;
+      width: 100%;
+      height: 100%;
     }
 
     .glass {
@@ -78,10 +80,8 @@
       border: 1px solid rgba(255,255,255,0.18);
     }
 
-    /* ========== 1. 日期组件 1×1 ========== */
+    /* 日期组件 */
     .widget-date {
-      grid-column: span 1;
-      grid-row: span 1;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -108,10 +108,8 @@
       margin-top: 2px;
     }
 
-    /* ========== 2. App 图标 1×1 ========== */
+    /* App 图标 */
     .widget-app {
-      grid-column: span 1;
-      grid-row: span 1;
       border-radius: 18px;
       overflow: hidden;
       background: rgba(255,255,255,0.08);
@@ -127,10 +125,8 @@
       pointer-events: none;
     }
 
-    /* ========== 3. 图片轮播 3×3 ========== */
+    /* 图片轮播 */
     .widget-carousel {
-      grid-column: span 3;
-      grid-row: span 3;
       border-radius: 22px;
       overflow: hidden;
       position: relative;
@@ -148,12 +144,10 @@
       position: absolute;
       inset: 0;
       opacity: 0;
-      transition: opacity 0.6s ease;
+      transition: opacity 0.8s ease;
     }
 
-    .carousel-slide.active {
-      opacity: 1;
-    }
+    .carousel-slide.active { opacity: 1; }
 
     .carousel-slide img {
       width: 100%;
@@ -188,10 +182,20 @@
       pointer-events: none;
     }
 
-    /* ========== 4. 消息观赏 3×3 ========== */
+    /* 轮播进度条（底部细线，20秒走完） */
+    .carousel-progress {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 2px;
+      width: 0%;
+      background: rgba(255,255,255,0.6);
+      border-radius: 1px;
+      transition: none;
+    }
+
+    /* 消息观赏 */
     .widget-chat {
-      grid-column: span 3;
-      grid-row: span 3;
       border-radius: 22px;
       overflow: hidden;
       position: relative;
@@ -247,7 +251,7 @@
       border: 1px solid rgba(255,255,255,0.15);
     }
 
-    /* ========== 第二页空白提示 ========== */
+    /* 空白页提示 */
     .page-empty-hint {
       position: absolute;
       inset: 0;
@@ -259,11 +263,12 @@
       color: rgba(255,255,255,0.2);
       font-size: 13px;
       pointer-events: none;
+      transition: opacity 0.3s;
     }
 
     .page-empty-hint .icon { font-size: 40px; }
 
-    /* ========== 页面指示器 ========== */
+    /* 页面指示器 */
     #page-dots {
       position: fixed;
       bottom: 6px;
@@ -280,6 +285,7 @@
       border-radius: 50%;
       background: rgba(255,255,255,0.35);
       transition: background 0.3s, transform 0.3s;
+      cursor: pointer;
     }
 
     .dot.active {
@@ -287,21 +293,15 @@
       transform: scale(1.3);
     }
 
-    /* ========== 长按抖动动画 ========== */
+    /* 长按抖动 */
     @keyframes wiggle {
       0%,100%{ transform: rotate(0deg); }
       25%{ transform: rotate(-1.5deg); }
       75%{ transform: rotate(1.5deg); }
     }
 
-    .edit-mode .widget {
-      animation: wiggle 0.5s infinite;
-    }
-
-    .edit-mode .widget.dragging {
-      animation: none;
-      transform: scale(1.06);
-    }
+    .edit-mode .widget { animation: wiggle 0.5s infinite; }
+    .edit-mode .widget.is-dragging-src { animation: none; }
 
     /* 删除角标 */
     .delete-badge {
@@ -316,15 +316,30 @@
       z-index: 10;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 700;
       color: #fff;
       line-height: 1;
+      cursor: pointer;
     }
 
     .edit-mode .widget .delete-badge { display: flex; }
 
-    /* ========== 弹窗通用 ========== */
+    /* 幽灵拖拽元素 */
+    #drag-ghost {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.88;
+      transform: scale(1.08);
+      border-radius: 18px;
+      overflow: hidden;
+      display: none;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.6);
+      transition: none;
+    }
+
+    /* 弹窗 */
     .modal-overlay {
       display: none;
       position: fixed;
@@ -398,364 +413,350 @@
       line-height: 1.6;
       font-family: inherit;
     }
-
-    .hidden { display: none !important; }
   </style>
 </head>
 <body>
 
 <div id="wallpaper"></div>
 
+<!-- 幽灵拖拽层 -->
+<div id="drag-ghost"></div>
+
 <!-- 页面滑动容器 -->
-<div id="pages-wrapper">
-
-  <!-- ===== 第一页 ===== -->
-  <div class="page" id="page-0">
-    <div class="grid-container" id="grid-0">
-
-      <!-- 1. 日期组件 col1 row1 -->
-      <div class="widget widget-date glass" data-col="1" data-row="1" data-span-col="1" data-span-row="1" id="w-date">
-        <div class="delete-badge">−</div>
-        <div class="date-year-month" id="d-ym">2025/01</div>
-        <div class="date-solar" id="d-solar">1</div>
-        <div class="date-lunar" id="d-lunar">正月初一</div>
-      </div>
-
-      <!-- 2. App × 4（col2-3 row1-2，每个1×1）-->
-      <div class="widget widget-app" data-col="2" data-row="1" id="w-app1">
-        <div class="delete-badge">−</div>
-        <img src="https://img.icons8.com/color/96/whatsapp.png" alt="WhatsApp"/>
-      </div>
-      <div class="widget widget-app" data-col="3" data-row="1" id="w-app2">
-        <div class="delete-badge">−</div>
-        <img src="https://img.icons8.com/color/96/instagram-new.png" alt="Instagram"/>
-      </div>
-      <div class="widget widget-app" data-col="2" data-row="2" id="w-app3">
-        <div class="delete-badge">−</div>
-        <img src="https://img.icons8.com/color/96/youtube-play.png" alt="YouTube"/>
-      </div>
-      <div class="widget widget-app" data-col="3" data-row="2" id="w-app4">
-        <div class="delete-badge">−</div>
-        <img src="https://img.icons8.com/color/96/spotify.png" alt="Spotify"/>
-      </div>
-
-      <!-- 3. 图片轮播 3×3（col3-5 row1-3）-->
-      <div class="widget widget-carousel" data-col="3" data-row="1" id="w-carousel"
-           style="grid-column:3/6; grid-row:1/4;">
-        <div class="delete-badge">−</div>
-        <div class="carousel-inner" id="carousel-inner">
-          <div class="carousel-empty" id="carousel-empty">
-            <div class="carousel-empty-icon">🖼️</div>
-            <div>点击添加图片</div>
-          </div>
-        </div>
-        <div class="carousel-tap-hint">点击编辑</div>
-      </div>
-
-      <!-- 4. 消息观赏 3×3（col1-3 row4-6）-->
-      <div class="widget widget-chat glass" id="w-chat"
-           style="grid-column:1/4; grid-row:4/7;">
-        <div class="delete-badge">−</div>
-        <div class="chat-scroll" id="chat-scroll">
-          <!-- 默认消息 -->
-          <div class="chat-msg">
-            <div class="chat-avatar" id="chat-avatar-el">
-              <img src="https://i.pravatar.cc/80?img=12" id="chat-avatar-img" alt="avatar"/>
-            </div>
-            <div class="chat-bubble">你好呀！今天过得怎么样？</div>
-          </div>
-          <div class="chat-msg">
-            <div class="chat-avatar">
-              <img src="https://i.pravatar.cc/80?img=12" alt="avatar"/>
-            </div>
-            <div class="chat-bubble">刚刚看了个很有趣的视频 😄</div>
-          </div>
-          <div class="chat-msg">
-            <div class="chat-avatar">
-              <img src="https://i.pravatar.cc/80?img=12" alt="avatar"/>
-            </div>
-            <div class="chat-bubble">你有空的话我们聊聊？</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 5. App × 4（col4-5 row4-5，每个1×1）-->
-      <div class="widget widget-app" data-col="4" data-row="4" id="w-app5"
-           style="grid-column:4; grid-row:4;">
-        <div class="delete-badge">−</div>
-        <img src="https://img.icons8.com/color/96/tiktok.png" alt="TikTok"/>
-      </div>
-      <div class="widget widget-app" data-col="5" data-row="4" id="w-app6"
-           style="grid-column:5; grid-row:4;">
-        <div class="delete-badge">−</div>
-        <img src="https://img.icons8.com/color/96/twitter.png" alt="Twitter"/>
-      </div>
-      <div class="widget widget-app" data-col="4" data-row="5" id="w-app7"
-           style="grid-column:4; grid-row:5;">
-        <div class="delete-badge">−</div>
-        <img src="https://img.icons8.com/color/96/telegram-app.png" alt="Telegram"/>
-      </div>
-      <div class="widget widget-app" data-col="5" data-row="5" id="w-app8"
-           style="grid-column:5; grid-row:5;">
-        <div class="delete-badge">−</div>
-        <img src="https://img.icons8.com/color/96/discord-logo.png" alt="Discord"/>
-      </div>
-
-      <!-- 6. row6 剩余空间（col4-5 row6）留空 -->
-
-    </div>
-  </div>
-
-  <!-- ===== 第二页（空白）===== -->
-  <div class="page" id="page-1">
-    <div class="grid-container" id="grid-1">
-    </div>
-    <div class="page-empty-hint">
-      <div class="icon">＋</div>
-      <div>空白页面，长按组件可拖入</div>
-    </div>
-  </div>
-
-</div>
+<div id="pages-wrapper"></div>
 
 <!-- 页面指示点 -->
-<div id="page-dots">
-  <div class="dot active" data-page="0"></div>
-  <div class="dot" data-page="1"></div>
-</div>
+<div id="page-dots"></div>
 
-<!-- ===== 轮播编辑弹窗 ===== -->
+<!-- 轮播编辑弹窗 -->
 <div class="modal-overlay" id="modal-carousel">
   <div class="modal-box">
     <div class="modal-title">编辑图片轮播</div>
-    <div class="modal-section-title">每行一个图片 URL，换行即为下一张</div>
-    <textarea class="modal-input" id="carousel-urls-input" placeholder="https://example.com/img1.jpg&#10;https://example.com/img2.jpg&#10;..."></textarea>
+    <div class="modal-section-title">每行一个图片 URL，换行即为下一张（每张停留 20 秒）</div>
+    <textarea class="modal-input" id="carousel-urls-input"
+      placeholder="https://example.com/img1.jpg&#10;https://example.com/img2.jpg&#10;..."></textarea>
     <button class="modal-btn confirm" id="carousel-confirm">确认</button>
     <button class="modal-btn cancel" id="carousel-cancel">取消</button>
   </div>
 </div>
 
-<!-- ===== 消息观赏编辑弹窗 ===== -->
+<!-- 消息观赏编辑弹窗 -->
 <div class="modal-overlay" id="modal-chat">
   <div class="modal-box">
     <div class="modal-title">编辑消息观赏</div>
-
     <div class="modal-section-title">① 头像（本地上传 或 URL）</div>
     <button class="modal-btn" id="chat-avatar-local-btn">📁 本地上传头像</button>
     <input type="file" id="chat-avatar-file" accept="image/*" style="display:none"/>
     <input class="modal-input" id="chat-avatar-url-input" placeholder="或输入头像 URL..." />
-
     <div class="modal-section-title">② 消息内容（每行一句话）</div>
-    <textarea class="modal-input" id="chat-msgs-input" placeholder="你好呀！&#10;今天过得怎么样？&#10;有空聊聊？" rows="5"></textarea>
-
+    <textarea class="modal-input" id="chat-msgs-input"
+      placeholder="你好呀！&#10;今天过得怎么样？&#10;有空聊聊？" rows="5"></textarea>
     <button class="modal-btn confirm" id="chat-confirm">确认</button>
     <button class="modal-btn cancel" id="chat-cancel">取消</button>
-  </div>
   </div>
 </div>
 
 <script>
-  /* ==================== 日期 ==================== */
-  function updateDate() {
-    const now = new Date();
-    const y = now.getFullYear();
-    const mo = now.getMonth() + 1;
-    const d = now.getDate();
-    document.getElementById('d-ym').textContent = `${y}/${String(mo).padStart(2,'0')}`;
-    document.getElementById('d-solar').textContent = d;
+/* ================================================================
+   全局状态
+================================================================ */
+let pageCount = 2;
+let currentPage = 0;
+const wrapper = document.getElementById('pages-wrapper');
+const dotsContainer = document.getElementById('page-dots');
 
-    // 简易阴历映射（示意，实际可接入农历库）
-    const lunarMap = {
-      '1-1':'元旦·正月初一','1-29':'正月廿九','2-5':'正月初七·小年',
-      '2-14':'情人节','3-8':'妇女节','4-4':'清明节','4-5':'清明节',
-      '5-1':'劳动节','5-4':'青年节','6-1':'儿童节','7-1':'建党节',
-      '8-1':'建军节','9-10':'教师节','10-1':'国庆节','10-2':'国庆节',
-      '11-11':'双十一','12-24':'平安夜','12-25':'圣诞节','12-31':'除夕'
-    };
-    const key = `${mo}-${d}`;
-    const lunarDisplay = lunarMap[key] || getLunarDay(now);
-    document.getElementById('d-lunar').textContent = lunarDisplay;
+/* ================================================================
+   页面与网格初始化
+================================================================ */
+function createPage(pageIdx, isEmpty) {
+  const page = document.createElement('div');
+  page.className = 'page';
+  page.id = `page-${pageIdx}`;
+
+  const grid = document.createElement('div');
+  grid.className = 'grid-container';
+  grid.id = `grid-${pageIdx}`;
+
+  // 建立 5×6=30 个隐形占位单元格
+  for (let r = 1; r <= 6; r++) {
+    for (let c = 1; c <= 5; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'grid-cell';
+      cell.dataset.row = r;
+      cell.dataset.col = c;
+      cell.dataset.page = pageIdx;
+      cell.style.gridColumn = c;
+      cell.style.gridRow = r;
+      grid.appendChild(cell);
+    }
   }
 
-  function getLunarDay(date) {
-    const lunarDays = ['初一','初二','初三','初四','初五','初六','初七','初八','初九','初十',
-      '十一','十二','十三','十四','十五','十六','十七','十八','十九','二十',
-      '廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'];
-    const lunarMonths = ['正月','二月','三月','四月','五月','六月','七月','八月','九月','十月','冬月','腊月'];
-    // 以2025-01-29为正月初一基准
-    const base = new Date(2025, 0, 29);
-    const diff = Math.floor((date - base) / 86400000);
-    const lunarDayIdx = ((diff % 30) + 30) % 30;
-    const lunarMonthIdx = (Math.floor(((diff % 360) + 360) / 30)) % 12;
-    return lunarMonths[lunarMonthIdx] + lunarDays[lunarDayIdx];
+  page.appendChild(grid);
+
+  if (isEmpty) {
+    const hint = document.createElement('div');
+    hint.className = 'page-empty-hint';
+    hint.innerHTML = '<div class="icon">＋</div><div>空白页面，长按组件可拖入</div>';
+    page.appendChild(hint);
   }
 
+  wrapper.appendChild(page);
+  return page;
+}
+
+function createDot(idx) {
+  const dot = document.createElement('div');
+  dot.className = 'dot' + (idx === 0 ? ' active' : '');
+  dot.dataset.page = idx;
+  dot.addEventListener('click', () => goToPage(idx));
+  dotsContainer.appendChild(dot);
+  return dot;
+}
+
+function initPages() {
+  createPage(0, false);
+  createPage(1, true);
+  createDot(0);
+  createDot(1);
+  populatePage0();
+}
+
+/* ================================================================
+   页面滑动
+================================================================ */
+function goToPage(idx) {
+  currentPage = idx;
+  wrapper.style.transform = `translateX(-${idx * 100}vw)`;
+  document.querySelectorAll('.dot').forEach((d, i) =>
+    d.classList.toggle('active', i === idx));
+}
+
+function addPage() {
+  const idx = pageCount;
+  pageCount++;
+  createPage(idx, true);
+  createDot(idx);
+  // 更新 wrapper 宽度
+  wrapper.style.width = `${pageCount * 100}vw`;
+  // 每个 page 宽度已是 100vw，flex 自动处理
+}
+
+/* ================================================================
+   日期
+================================================================ */
+function getLunarDay(date) {
+  const lunarDays = ['初一','初二','初三','初四','初五','初六','初七','初八',
+    '初九','初十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十',
+    '廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'];
+  const lunarMonths = ['正月','二月','三月','四月','五月','六月',
+    '七月','八月','九月','十月','冬月','腊月'];
+  const base = new Date(2025, 0, 29);
+  const diff = Math.floor((date - base) / 86400000);
+  const lunarDayIdx = ((diff % 30) + 30) % 30;
+  const lunarMonthIdx = ((Math.floor(((diff % 360) + 360) / 30)) % 12);
+  return lunarMonths[lunarMonthIdx] + lunarDays[lunarDayIdx];
+}
+
+function updateDate() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const mo = now.getMonth() + 1;
+  const d = now.getDate();
+  document.getElementById('d-ym').textContent = `${y}/${String(mo).padStart(2,'0')}`;
+  document.getElementById('d-solar').textContent = d;
+  const lunarMap = {
+    '1-1':'元旦','2-14':'情人节','3-8':'妇女节','4-4':'清明节','4-5':'清明节',
+    '5-1':'劳动节','5-4':'青年节','6-1':'儿童节','7-1':'建党节',
+    '8-1':'建军节','9-10':'教师节','10-1':'国庆节','12-24':'平安夜',
+    '12-25':'圣诞节','12-31':'除夕'
+  };
+  const key = `${mo}-${d}`;
+  document.getElementById('d-lunar').textContent = lunarMap[key] || getLunarDay(now);
+}
+
+/* ================================================================
+   构建第一页组件
+================================================================ */
+function makeWidget(id, extraClass, colSpan, rowSpan, col, row, extraStyle) {
+  const w = document.createElement('div');
+  w.className = 'widget ' + extraClass;
+  w.id = id;
+  const badge = document.createElement('div');
+  badge.className = 'delete-badge';
+  badge.textContent = '−';
+  w.appendChild(badge);
+  w.style.gridColumn = colSpan > 1 ? `${col}/${col + colSpan}` : col;
+  w.style.gridRow    = rowSpan > 1 ? `${row}/${row + rowSpan}` : row;
+  w.style.zIndex = '2';
+  if (extraStyle) Object.assign(w.style, extraStyle);
+  // store grid info
+  w.dataset.col     = col;
+  w.dataset.row     = row;
+  w.dataset.spanCol = colSpan;
+  w.dataset.spanRow = rowSpan;
+  w.dataset.page    = 0;
+  return w;
+}
+
+function populatePage0() {
+  const grid = document.getElementById('grid-0');
+
+  /* --- 日期组件 1×1 --- */
+  const wDate = makeWidget('w-date','widget-date glass',1,1,1,1);
+  wDate.insertAdjacentHTML('beforeend',`
+    <div class="date-year-month" id="d-ym"></div>
+    <div class="date-solar" id="d-solar"></div>
+    <div class="date-lunar" id="d-lunar"></div>
+  `);
+  grid.appendChild(wDate);
   updateDate();
 
-  /* ==================== 页面滑动 ==================== */
-  let currentPage = 0;
-  const totalPages = 2;
-  const wrapper = document.getElementById('pages-wrapper');
-  const dots = document.querySelectorAll('.dot');
-
-  let touchStartX = 0, touchStartY = 0;
-
-  wrapper.addEventListener('touchstart', e => {
-    if (isDragging) return;
-    touchStartX = e.touches[0].clientX;
-    touchStartY = e.touches[0].clientY;
-  }, { passive: true });
-
-  wrapper.addEventListener('touchend', e => {
-    if (isDragging) return;
-    const dx = e.changedTouches[0].clientX - touchStartX;
-    const dy = e.changedTouches[0].clientY - touchStartY;
-    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 40) {
-      if (dx < 0 && currentPage < totalPages - 1) currentPage++;
-      else if (dx > 0 && currentPage > 0) currentPage--;
-      goToPage(currentPage);
-    }
-  }, { passive: true });
-
-  function goToPage(idx) {
-    currentPage = idx;
-    wrapper.style.transform = `translateX(-${idx * 100}vw)`;
-    dots.forEach((d, i) => d.classList.toggle('active', i === idx));
-  }
-
-  dots.forEach(dot => {
-    dot.addEventListener('click', () => goToPage(parseInt(dot.dataset.page)));
+  /* --- 4 个 App（col2-3, row1-2）--- */
+  const apps1 = [
+    {id:'w-app1',col:2,row:1,src:'https://img.icons8.com/color/96/whatsapp.png',alt:'WhatsApp'},
+    {id:'w-app2',col:3,row:1,src:'https://img.icons8.com/color/96/instagram-new.png',alt:'Instagram'},
+    {id:'w-app3',col:2,row:2,src:'https://img.icons8.com/color/96/youtube-play.png',alt:'YouTube'},
+    {id:'w-app4',col:3,row:2,src:'https://img.icons8.com/color/96/spotify.png',alt:'Spotify'},
+  ];
+  apps1.forEach(a => {
+    const w = makeWidget(a.id,'widget-app',1,1,a.col,a.row);
+    const img = document.createElement('img');
+    img.src = a.src; img.alt = a.alt;
+    w.appendChild(img);
+    grid.appendChild(w);
   });
 
-  /* ==================== 长按拖拽 ==================== */
-  let isDragging = false;
-  let dragEl = null;
-  let longPressTimer = null;
-  let editMode = false;
-  let dragOffsetX = 0, dragOffsetY = 0;
-  let ghostEl = null;
+  /* --- 图片轮播 3×3（col3-5, row1-3）--- */
+  const wCar = makeWidget('w-carousel','widget-carousel',3,3,3,1);
+  wCar.innerHTML += `
+    <div class="carousel-inner" id="carousel-inner">
+      <div class="carousel-empty" id="carousel-empty">
+        <div class="carousel-empty-icon">🖼️</div>
+        <div>点击添加图片</div>
+      </div>
+    </div>
+    <div class="carousel-progress" id="carousel-progress"></div>
+    <div class="carousel-tap-hint">点击编辑</div>
+  `;
+  grid.appendChild(wCar);
 
-  function enterEditMode() {
-    editMode = true;
-    document.querySelectorAll('.page').forEach(p => p.classList.add('edit-mode'));
-  }
+  /* --- 消息观赏 3×3（col1-3, row4-6）--- */
+  const wChat = makeWidget('w-chat','widget-chat glass',3,3,1,4);
+  wChat.innerHTML += `
+    <div class="chat-scroll" id="chat-scroll">
+      <div class="chat-msg">
+        <div class="chat-avatar" id="chat-avatar-el">
+          <img src="https://i.pravatar.cc/80?img=12" id="chat-avatar-img" alt="avatar"/>
+        </div>
+        <div class="chat-bubble">你好呀！今天过得怎么样？</div>
+      </div>
+      <div class="chat-msg">
+        <div class="chat-avatar">
+          <img src="https://i.pravatar.cc/80?img=12" alt="avatar"/>
+        </div>
+        <div class="chat-bubble">刚刚看了个很有趣的视频 😄</div>
+      </div>
+      <div class="chat-msg">
+        <div class="chat-avatar">
+          <img src="https://i.pravatar.cc/80?img=12" alt="avatar"/>
+        </div>
+        <div class="chat-bubble">你有空的话我们聊聊？</div>
+      </div>
+    </div>
+  `;
+  grid.appendChild(wChat);
 
-  function exitEditMode() {
-    editMode = false;
-    document.querySelectorAll('.page').forEach(p => p.classList.remove('edit-mode'));
-  }
-
-  document.addEventListener('touchstart', onTouchStart, { passive: false });
-  document.addEventListener('touchmove', onTouchMove, { passive: false });
-  document.addEventListener('touchend', onTouchEnd, { passive: false });
-
-  // 点击空白退出编辑模式
-  document.getElementById('pages-wrapper').addEventListener('click', e => {
-    if (editMode && !e.target.closest('.widget')) exitEditMode();
+  /* --- 右侧 4 个 App（col4-5, row4-5）--- */
+  const apps2 = [
+    {id:'w-app5',col:4,row:4,src:'https://img.icons8.com/color/96/tiktok.png',alt:'TikTok'},
+    {id:'w-app6',col:5,row:4,src:'https://img.icons8.com/color/96/twitter.png',alt:'Twitter'},
+    {id:'w-app7',col:4,row:5,src:'https://img.icons8.com/color/96/telegram-app.png',alt:'Telegram'},
+    {id:'w-app8',col:5,row:5,src:'https://img.icons8.com/color/96/discord-logo.png',alt:'Discord'},
+  ];
+  apps2.forEach(a => {
+    const w = makeWidget(a.id,'widget-app',1,1,a.col,a.row);
+    const img = document.createElement('img');
+    img.src = a.src; img.alt = a.alt;
+    w.appendChild(img);
+    grid.appendChild(w);
   });
 
-  function onTouchStart(e) {
-    const target = e.target.closest('.widget');
-    if (!target) return;
+  bindCarouselEvents();
+  bindChatEvents();
+}
 
-    // 删除徽章点击
-    if (e.target.classList.contains('delete-badge')) {
-      target.style.display = 'none';
-      return;
-    }
+/* ================================================================
+   空白页提示管理
+================================================================ */
+function refreshEmptyHint(pageIdx) {
+  const page = document.getElementById(`page-${pageIdx}`);
+  if (!page) return;
+  const hint = page.querySelector('.page-empty-hint');
+  if (!hint) return;
+  const grid = document.getElementById(`grid-${pageIdx}`);
+  const hasWidget = grid && grid.querySelector('.widget');
+  hint.style.opacity = hasWidget ? '0' : '1';
+}
 
-    longPressTimer = setTimeout(() => {
-      enterEditMode();
-      startDrag(target, e.touches[0]);
-    }, 450);
+/* ================================================================
+   图片轮播（20 秒间隔）
+================================================================ */
+let carouselImages = [];
+let carouselIndex  = 0;
+let carouselTimer  = null;
+let progressTimer  = null;
+const CAROUSEL_INTERVAL = 20000; // ← 20 秒
+
+function renderCarousel() {
+  const inner    = document.getElementById('carousel-inner');
+  const empty    = document.getElementById('carousel-empty');
+  const progress = document.getElementById('carousel-progress');
+
+  inner.querySelectorAll('.carousel-slide').forEach(s => s.remove());
+  clearInterval(carouselTimer);
+  clearInterval(progressTimer);
+  if (progress) { progress.style.width = '0%'; progress.style.transition = 'none'; }
+
+  if (carouselImages.length === 0) {
+    if (empty) empty.style.display = 'flex';
+    return;
   }
+  if (empty) empty.style.display = 'none';
 
-  function startDrag(el, touch) {
-    isDragging = true;
-    dragEl = el;
-    const rect = el.getBoundingClientRect();
-    dragOffsetX = touch.clientX - rect.left;
-    dragOffsetY = touch.clientY - rect.top;
+  carouselImages.forEach((url, i) => {
+    const slide = document.createElement('div');
+    slide.className = 'carousel-slide' + (i === 0 ? ' active' : '');
+    const img = document.createElement('img');
+    img.src = url; img.alt = 'slide';
+    slide.appendChild(img);
+    inner.appendChild(slide);
+  });
 
-    ghostEl = el.cloneNode(true);
-    ghostEl.style.position = 'fixed';
-    ghostEl.style.width = rect.width + 'px';
-    ghostEl.style.height = rect.height + 'px';
-    ghostEl.style.left = rect.left + 'px';
-    ghostEl.style.top = rect.top + 'px';
-    ghostEl.style.opacity = '0.85';
-    ghostEl.style.zIndex = '999';
-    ghostEl.style.pointerEvents = 'none';
-    ghostEl.style.transform = 'scale(1.06)';
-    ghostEl.style.transition = 'none';
-    ghostEl.style.borderRadius = getComputedStyle(el).borderRadius;
-    document.body.appendChild(ghostEl);
-
-    el.style.opacity = '0.3';
+  if (carouselImages.length > 1) {
+    startCarouselProgress();
+    carouselTimer = setInterval(() => {
+      const slides = inner.querySelectorAll('.carousel-slide');
+      slides[carouselIndex].classList.remove('active');
+      carouselIndex = (carouselIndex + 1) % slides.length;
+      slides[carouselIndex].classList.add('active');
+      startCarouselProgress();
+    }, CAROUSEL_INTERVAL);
   }
+}
 
-  function onTouchMove(e) {
-    clearTimeout(longPressTimer);
-    if (!isDragging || !ghostEl) return;
-    e.preventDefault();
-    const touch = e.touches[0];
-    ghostEl.style.left = (touch.clientX - dragOffsetX) + 'px';
-    ghostEl.style.top = (touch.clientY - dragOffsetY) + 'px';
-  }
+function startCarouselProgress() {
+  const progress = document.getElementById('carousel-progress');
+  if (!progress) return;
+  clearInterval(progressTimer);
+  progress.style.transition = 'none';
+  progress.style.width = '0%';
+  // 强制重绘
+  void progress.offsetWidth;
+  progress.style.transition = `width ${CAROUSEL_INTERVAL}ms linear`;
+  progress.style.width = '100%';
+}
 
-  function onTouchEnd(e) {
-    clearTimeout(longPressTimer);
-    if (!isDragging || !dragEl) return;
-
-    isDragging = false;
-    dragEl.style.opacity = '1';
-
-    if (ghostEl) {
-      ghostEl.remove();
-      ghostEl = null;
-    }
-
-    dragEl = null;
-  }
-
-  /* ==================== 轮播器 ==================== */
-  let carouselImages = [];
-  let carouselIndex = 0;
-  let carouselTimer = null;
-
-  function renderCarousel() {
-    const inner = document.getElementById('carousel-inner');
-    const empty = document.getElementById('carousel-empty');
-    inner.querySelectorAll('.carousel-slide').forEach(s => s.remove());
-
-    if (carouselImages.length === 0) {
-      if (empty) empty.style.display = 'flex';
-      return;
-    }
-
-    if (empty) empty.style.display = 'none';
-
-    carouselImages.forEach((url, i) => {
-      const slide = document.createElement('div');
-      slide.className = 'carousel-slide' + (i === 0 ? ' active' : '');
-      const img = document.createElement('img');
-      img.src = url;
-      img.alt = 'slide';
-      slide.appendChild(img);
-      inner.appendChild(slide);
-    });
-
-    clearInterval(carouselTimer);
-    if (carouselImages.length > 1) {
-      carouselTimer = setInterval(() => {
-        const slides = inner.querySelectorAll('.carousel-slide');
-        slides[carouselIndex].classList.remove('active');
-        carouselIndex = (carouselIndex + 1) % slides.length;
-        slides[carouselIndex].classList.add('active');
-      }, 1000);
-    }
-  }
-
+function bindCarouselEvents() {
   document.getElementById('w-carousel').addEventListener('click', e => {
     if (e.target.classList.contains('delete-badge')) return;
     if (isDragging) return;
@@ -764,31 +765,40 @@
 
   document.getElementById('carousel-confirm').addEventListener('click', () => {
     const val = document.getElementById('carousel-urls-input').value.trim();
-    carouselImages = val.split('\n').map(s => s.trim()).filter(s => s.length > 0);
-    carouselIndex = 0;
+    carouselImages = val.split('\n').map(s => s.trim()).filter(Boolean);
+    carouselIndex  = 0;
     renderCarousel();
     closeModal('modal-carousel');
   });
 
-  document.getElementById('carousel-cancel').addEventListener('click', () => closeModal('modal-carousel'));
+  document.getElementById('carousel-cancel').addEventListener('click', () =>
+    closeModal('modal-carousel'));
+}
 
-  /* ==================== 消息观赏 ==================== */
-  let chatAvatarSrc = 'https://i.pravatar.cc/80?img=12';
+/* ================================================================
+   消息观赏
+================================================================ */
+let chatAvatarSrc = 'https://i.pravatar.cc/80?img=12';
 
-  document.getElementById('chat-avatar-el').addEventListener('click', e => {
+function bindChatEvents() {
+  // 使用事件委托，因为头像会被动态重建
+  document.getElementById('w-chat').addEventListener('click', e => {
+    const av = e.target.closest('.chat-avatar');
+    if (!av) return;
     e.stopPropagation();
-    openModal('modal-chat');
-    // 预填当前消息
+    if (isDragging) return;
+    // 预填消息
     const bubbles = document.querySelectorAll('#chat-scroll .chat-bubble');
-    const msgs = Array.from(bubbles).map(b => b.textContent).join('\n');
-    document.getElementById('chat-msgs-input').value = msgs;
+    document.getElementById('chat-msgs-input').value =
+      Array.from(bubbles).map(b => b.textContent).join('\n');
+    document.getElementById('chat-avatar-url-input').value = '';
+    openModal('modal-chat');
   });
 
-  document.getElementById('chat-avatar-local-btn').addEventListener('click', () => {
-    document.getElementById('chat-avatar-file').click();
-  });
+  document.getElementById('chat-avatar-local-btn').addEventListener('click', () =>
+    document.getElementById('chat-avatar-file').click());
 
-  document.getElementById('chat-avatar-file').addEventListener('change', function () {
+  document.getElementById('chat-avatar-file').addEventListener('change', function() {
     const file = this.files[0];
     if (!file) return;
     const reader = new FileReader();
@@ -797,14 +807,11 @@
   });
 
   document.getElementById('chat-confirm').addEventListener('click', () => {
-    // 头像 URL
     const urlInput = document.getElementById('chat-avatar-url-input').value.trim();
     if (urlInput) chatAvatarSrc = urlInput;
 
-    // 消息
     const msgsRaw = document.getElementById('chat-msgs-input').value.trim();
-    const msgs = msgsRaw.split('\n').map(s => s.trim()).filter(s => s.length > 0);
-
+    const msgs = msgsRaw.split('\n').map(s => s.trim()).filter(Boolean);
     const scroll = document.getElementById('chat-scroll');
     scroll.innerHTML = '';
 
@@ -814,16 +821,10 @@
 
       const avatarDiv = document.createElement('div');
       avatarDiv.className = 'chat-avatar';
-      avatarDiv.id = 'chat-avatar-el';
       const avatarImg = document.createElement('img');
       avatarImg.src = chatAvatarSrc;
-      avatarImg.id = 'chat-avatar-img';
       avatarImg.alt = 'avatar';
       avatarDiv.appendChild(avatarImg);
-      avatarDiv.addEventListener('click', e => {
-        e.stopPropagation();
-        openModal('modal-chat');
-      });
 
       const bubble = document.createElement('div');
       bubble.className = 'chat-bubble';
@@ -834,30 +835,272 @@
       scroll.appendChild(row);
     });
 
-    // 自动滚动到底部
     scroll.scrollTop = scroll.scrollHeight;
     closeModal('modal-chat');
   });
 
-  document.getElementById('chat-cancel').addEventListener('click', () => closeModal('modal-chat'));
+  document.getElementById('chat-cancel').addEventListener('click', () =>
+    closeModal('modal-chat'));
+}
 
-  /* ==================== 弹窗通用 ==================== */
-  function openModal(id) {
-    document.getElementById(id).classList.add('active');
+/* ================================================================
+   长按 + 拖拽系统（支持跨页、5×6 网格落点、自动新建第三页）
+================================================================ */
+let isDragging      = false;
+let dragEl          = null;       // 被拖拽的 .widget 元素
+let longPressTimer  = null;
+let editMode        = false;
+let ghostEl         = document.getElementById('drag-ghost');
+
+// 拖拽偏移（手指相对于 widget 左上角）
+let dragOffsetX = 0, dragOffsetY = 0;
+
+// 当前悬停的 cell
+let hoveredCell = null;
+
+// 触摸起点（用于区分滑页 vs 拖拽）
+let touchStartX = 0, touchStartY = 0;
+let touchMoved  = false;
+
+function enterEditMode() {
+  editMode = true;
+  document.querySelectorAll('.page').forEach(p => p.classList.add('edit-mode'));
+}
+
+function exitEditMode() {
+  editMode = false;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('edit-mode'));
+  clearHoverCell();
+}
+
+document.addEventListener('touchstart',  onTouchStart,  { passive: false });
+document.addEventListener('touchmove',   onTouchMove,   { passive: false });
+document.addEventListener('touchend',    onTouchEnd,    { passive: false });
+document.addEventListener('touchcancel', onTouchEnd,    { passive: false });
+
+// 点击空白退出编辑模式
+wrapper.addEventListener('click', e => {
+  if (editMode && !e.target.closest('.widget') && !isDragging) exitEditMode();
+});
+
+function onTouchStart(e) {
+  const target = e.target.closest('.widget');
+
+  // 删除徽章
+  if (e.target.classList.contains('delete-badge') && target) {
+    target.remove();
+    refreshEmptyHint(parseInt(target.dataset.page || 0));
+    return;
   }
 
-  function closeModal(id) {
-    document.getElementById(id).classList.remove('active');
+  if (!target) return;
+
+  touchStartX  = e.touches[0].clientX;
+  touchStartY  = e.touches[0].clientY;
+  touchMoved   = false;
+
+  longPressTimer = setTimeout(() => {
+    enterEditMode();
+    startDrag(target, e.touches[0]);
+  }, 420);
+}
+
+function startDrag(el, touch) {
+  isDragging  = true;
+  dragEl      = el;
+
+  const rect   = el.getBoundingClientRect();
+  dragOffsetX  = touch.clientX - rect.left;
+  dragOffsetY  = touch.clientY - rect.top;
+
+  // 克隆到幽灵层
+  ghostEl.innerHTML = '';
+  const clone = el.cloneNode(true);
+  clone.style.cssText = '';
+  clone.style.width   = '100%';
+  clone.style.height  = '100%';
+  clone.style.animation = 'none';
+  ghostEl.appendChild(clone);
+
+  ghostEl.style.display = 'block';
+  ghostEl.style.width   = rect.width  + 'px';
+  ghostEl.style.height  = rect.height + 'px';
+  ghostEl.style.left    = rect.left   + 'px';
+  ghostEl.style.top     = rect.top    + 'px';
+
+  el.classList.add('is-dragging-src');
+  el.style.opacity = '0.25';
+}
+
+function onTouchMove(e) {
+  const dx = e.touches[0].clientX - touchStartX;
+  const dy = e.touches[0].clientY - touchStartY;
+
+  if (!isDragging) {
+    // 若移动超过阈值且还没开始拖拽，取消长按（允许滑页）
+    if (Math.sqrt(dx*dx + dy*dy) > 8) {
+      clearTimeout(longPressTimer);
+      touchMoved = true;
+    }
+    return;
   }
 
-  document.querySelectorAll('.modal-overlay').forEach(overlay => {
-    overlay.addEventListener('click', e => {
-      if (e.target === overlay) closeModal(overlay.id);
-    });
+  e.preventDefault();
+
+  const touch = e.touches[0];
+  const cx = touch.clientX - dragOffsetX;
+  const cy = touch.clientY - dragOffsetY;
+
+  ghostEl.style.left = cx + 'px';
+  ghostEl.style.top  = cy + 'px';
+
+  // 检测是否拖到屏幕边缘 （向左/右切页触发）
+  const screenW = window.innerWidth;
+  if (touch.clientX < 30 && currentPage > 0) {
+    // 拖到左边缘，切换到前一页（不自动切，松手时判断位置落点）
+  }
+
+  // 高亮悬停的 grid-cell
+  highlightCellUnder(touch.clientX, touch.clientY);
+}
+
+function onTouchEnd(e) {
+  clearTimeout(longPressTimer);
+
+  if (!isDragging || !dragEl) {
+    isDragging = false;
+    dragEl = null;
+    return;
+  }
+
+  const touch = e.changedTouches[0];
+
+  // 隐藏幽灵
+  ghostEl.style.display = 'none';
+  dragEl.style.opacity  = '1';
+  dragEl.classList.remove('is-dragging-src');
+
+  // 找到落点 cell
+  const cell = getCellUnder(touch.clientX, touch.clientY);
+  clearHoverCell();
+
+  if (cell) {
+    const targetPageIdx = parseInt(cell.dataset.page);
+    const targetCol     = parseInt(cell.dataset.col);
+    const targetRow     = parseInt(cell.dataset.row);
+    const targetGrid    = document.getElementById(`grid-${targetPageIdx}`);
+    const spanCol       = parseInt(dragEl.dataset.spanCol) || 1;
+    const spanRow       = parseInt(dragEl.dataset.spanRow) || 1;
+
+    // 检测是否需要新建第三页（拖到最后一页的最后一格附近时）
+    const sourcePageIdx = parseInt(dragEl.dataset.page);
+
+    // 将 widget 移入目标网格
+    dragEl.dataset.col  = targetCol;
+    dragEl.dataset.row  = targetRow;
+    dragEl.dataset.page = targetPageIdx;
+
+    dragEl.style.gridColumn = spanCol > 1 ? `${targetCol}/${targetCol + spanCol}` : targetCol;
+    dragEl.style.gridRow    = spanRow > 1 ? `${targetRow}/${targetRow + spanRow}` : targetRow;
+
+    targetGrid.appendChild(dragEl);
+
+    // 刷新来源页和目标页的空白提示
+    refreshEmptyHint(sourcePageIdx);
+    refreshEmptyHint(targetPageIdx);
+
+    // 若目标是最后一页，自动新建下一页
+    if (targetPageIdx === pageCount - 1) {
+      addPage();
+      refreshEmptyHint(pageCount - 1);
+    }
+
+    // 切换到目标页
+    if (targetPageIdx !== currentPage) goToPage(targetPageIdx);
+
+  } else {
+    // 落点无效：松手原位不动（widget 已经在 DOM 里，位置不变）
+  }
+
+  isDragging = false;
+  dragEl     = null;
+}
+
+/* ================================================================
+   网格 Cell 检测
+================================================================ */
+function highlightCellUnder(x, y) {
+  clearHoverCell();
+  const cell = getCellUnder(x, y);
+  if (cell) {
+    cell.classList.add('drag-over');
+    hoveredCell = cell;
+  }
+}
+
+function clearHoverCell() {
+  if (hoveredCell) {
+    hoveredCell.classList.remove('drag-over');
+    hoveredCell = null;
+  }
+}
+
+function getCellUnder(x, y) {
+  // 临时隐藏幽灵以便 elementFromPoint 穿透
+  ghostEl.style.display = 'none';
+  // 也需要穿透 widget 本身的幽灵占位
+  const els = document.elementsFromPoint(x, y);
+  ghostEl.style.display = 'block';
+
+  for (const el of els) {
+    if (el.classList.contains('grid-cell')) return el;
+  }
+  return null;
+}
+
+/* ================================================================
+   页面左右滑动（非拖拽时）
+================================================================ */
+let swipeStartX = 0, swipeStartY = 0;
+
+wrapper.addEventListener('touchstart', e => {
+  if (isDragging) return;
+  swipeStartX = e.touches[0].clientX;
+  swipeStartY = e.touches[0].clientY;
+}, { passive: true });
+
+wrapper.addEventListener('touchend', e => {
+  if (isDragging) return;
+  const dx = e.changedTouches[0].clientX - swipeStartX;
+  const dy = e.changedTouches[0].clientY - swipeStartY;
+  if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 42) {
+    if (dx < 0 && currentPage < pageCount - 1) goToPage(currentPage + 1);
+    else if (dx > 0 && currentPage > 0)         goToPage(currentPage - 1);
+  }
+}, { passive: true });
+
+/* ================================================================
+   弹窗通用
+================================================================ */
+function openModal(id) {
+  document.getElementById(id).classList.add('active');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('active');
+}
+
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) closeModal(overlay.id);
   });
+});
 
-  /* ==================== 初始化轮播 ==================== */
-  renderCarousel();
+/* ================================================================
+   启动
+================================================================ */
+initPages();
+renderCarousel();
 </script>
 
 </body>
